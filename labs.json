@@ -42,16 +42,17 @@
       "short": "Selling Dreams",
       "subtitle": "Learn the psychology behind luxury sales and how to sell the lifestyle, not just the property.",
       "date": "2026-11-04",
-      "reward_pdf": "pdfs/15-Cold-Call-Blockers-Ebook.pdf",
-      "reward_title": "15 Cold Call Blockers Every Dubai Realtor Hears",
-      "reward_cover": "assets/cover-06.jpg",
+      "reward_pdf": "",
+      "reward_title": "",
+      "reward_cover": "",
       "q2": [
         "How to sell lifestyle, not square feet",
         "Luxury buyer psychology I can use",
         "Dream-led pitch lines that land",
         "Confidence to sell emotion over specs",
         "Not much"
-      ]
+      ],
+      "no_ebook": true
     }
   }
 }

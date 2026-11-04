@@ -96,9 +96,14 @@ function doPost(e) {
         (String(r[1]) === labKey_(d.lab) && r[5] === email && now - new Date(r[0]).getTime() < 10 * 60 * 1000));
       if (dup) return json_({ ok: true, duplicate: true });
     }
-    const url = safeUrl_(d.reward_url) || SITE_URL;
+    const wantEbook = d.send_ebook !== false && d.send_ebook !== 'false' && !!safeUrl_(d.reward_url);
+    const url = wantEbook ? safeUrl_(d.reward_url) : '';
     let sent = 'no', alert = '';
-    try { sendThanks_(d, email, url); sent = 'yes'; } catch (err) { sent = 'error: ' + err.message; }
+    if (wantEbook) {
+      try { sendThanks_(d, email, url); sent = 'yes'; } catch (err) { sent = 'error: ' + err.message; }
+    } else {
+      sent = 'skipped';
+    }
     if ((d.q6_help === 'Yes' || d.q6_help === 'Tell me more') && SALES_EMAIL.indexOf('@') > 0) {
       try { sendSales_(d, email); alert = 'sent'; } catch (err) { alert = 'error: ' + err.message; }
     }
