@@ -1,6 +1,6 @@
 {
   "endpoint": "https://script.google.com/macros/s/AKfycbyOp2ZdBeVOddhTlwokSVmKwL3LHlsjFtfh9fK3PVVKNWvtKhfNLuUcX0iVUntPYO2x/exec",
-  "latest": "06",
+  "latest": "07",
   "labs": {
     "05": {
       "number": "05",
@@ -33,6 +33,23 @@
         "Discovery questions that open up buyers",
         "A line to book the site visit",
         "Replies to cold call brush-offs",
+        "Not much"
+      ]
+    },
+    "07": {
+      "number": "07",
+      "title": "STOP SELLING SQUARE FEET, START SELLING DREAMS",
+      "short": "Selling Dreams",
+      "subtitle": "Learn the psychology behind luxury sales and how to sell the lifestyle, not just the property.",
+      "date": "2026-11-04",
+      "reward_pdf": "pdfs/15-Cold-Call-Blockers-Ebook.pdf",
+      "reward_title": "15 Cold Call Blockers Every Dubai Realtor Hears",
+      "reward_cover": "assets/cover-06.jpg",
+      "q2": [
+        "How to sell lifestyle, not square feet",
+        "Luxury buyer psychology I can use",
+        "Dream-led pitch lines that land",
+        "Confidence to sell emotion over specs",
         "Not much"
       ]
     }
