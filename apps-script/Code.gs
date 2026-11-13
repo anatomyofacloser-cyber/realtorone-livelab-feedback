@@ -99,11 +99,8 @@ function doPost(e) {
     const wantEbook = d.send_ebook !== false && d.send_ebook !== 'false' && !!safeUrl_(d.reward_url);
     const url = wantEbook ? safeUrl_(d.reward_url) : '';
     let sent = 'no', alert = '';
-    if (wantEbook) {
-      try { sendThanks_(d, email, url); sent = 'yes'; } catch (err) { sent = 'error: ' + err.message; }
-    } else {
-      sent = 'skipped';
-    }
+    // Always send a thank-you email. Ebook download is included only when the lab has a reward PDF.
+    try { sendThanks_(d, email, url); sent = wantEbook ? 'yes' : 'thanks-only'; } catch (err) { sent = 'error: ' + err.message; }
     if ((d.q6_help === 'Yes' || d.q6_help === 'Tell me more') && SALES_EMAIL.indexOf('@') > 0) {
       try { sendSales_(d, email); alert = 'sent'; } catch (err) { alert = 'error: ' + err.message; }
     }
@@ -124,22 +121,37 @@ function doPost(e) {
 
 function sendThanks_(d, email, url) {
   const first = String(d.name || '').trim().split(' ')[0];
-  const title = esc_(d.reward_title || 'your Live Lab ebook');
+  const labName = esc_(d.lab_title || 'today\'s Live Lab');
+  const hasEbook = !!url;
+  let mid, subject, plain;
+  if (hasEbook) {
+    const title = esc_(d.reward_title || 'your Live Lab ebook');
+    mid =
+    '<p style="color:#c9c9c9;font-size:14px;line-height:1.6;margin:0 0 18px">Thanks for joining <b style="color:#fff">' + labName +
+    '</b> and sharing your feedback. Here is your free ebook, <b style="color:#F5C242">' + title + '</b>.</p>' +
+    '<a href="' + url + '" style="display:inline-block;background:#E2AE3A;color:#111;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:10px">Download the ebook (PDF)</a>' +
+    '<p style="color:#9aa0a6;font-size:12.5px;line-height:1.6;margin:20px 0 0">Tip: pick one script and use it on a real call today. That\'s how invisible habits become visible results.</p>' +
+    '<p style="color:#666;font-size:11px;margin:18px 0 0">If the button doesn\'t work, copy this link: ' + url + '</p>';
+    subject = 'Your free ebook: ' + (d.reward_title || 'RealtorOne Live Lab');
+    plain = 'Thank you for joining the RealtorOne Live Lab. Download your ebook: ' + url;
+  } else {
+    mid =
+    '<p style="color:#c9c9c9;font-size:14px;line-height:1.6;margin:0 0 18px">Thanks for joining <b style="color:#fff">' + labName +
+    '</b> and sharing your feedback. Your notes help us shape the next Live Lab.</p>' +
+    '<p style="color:#9aa0a6;font-size:12.5px;line-height:1.6;margin:20px 0 0">Tip: pick one idea from today and use it on a real call this week. That\'s how invisible habits become visible results.</p>';
+    subject = 'Thank you for your Live Lab feedback';
+    plain = 'Thank you for joining the RealtorOne Live Lab and sharing your feedback.';
+  }
   const html =
   '<div style="background:#0b0b0d;padding:28px 0;font-family:Arial,Helvetica,sans-serif">' +
   '<table align="center" width="100%" style="max-width:520px;background:#141416;border:1px solid #3a3320;border-radius:16px;color:#fff" cellpadding="0" cellspacing="0"><tr><td style="padding:26px 28px">' +
   '<div style="color:#F5C242;font-size:12px;font-weight:bold;letter-spacing:3px">REALTORONE · LIVE LAB #' + esc_(d.lab) + '</div>' +
   '<h1 style="font-size:22px;margin:14px 0 6px;color:#fff">Thank you' + (first ? ', ' + esc_(first) : '') + '!</h1>' +
-  '<p style="color:#c9c9c9;font-size:14px;line-height:1.6;margin:0 0 18px">Thanks for joining <b style="color:#fff">' + esc_(d.lab_title || 'today\'s Live Lab') +
-  '</b> and sharing your feedback. Here is your free ebook, <b style="color:#F5C242">' + title + '</b>.</p>' +
-  '<a href="' + url + '" style="display:inline-block;background:#E2AE3A;color:#111;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:10px">Download the ebook (PDF)</a>' +
-  '<p style="color:#9aa0a6;font-size:12.5px;line-height:1.6;margin:20px 0 0">Tip: pick one script and use it on a real call today. That\'s how invisible habits become visible results.</p>' +
-  '<p style="color:#666;font-size:11px;margin:18px 0 0">If the button doesn\'t work, copy this link: ' + url + '</p>' +
+  mid +
   '</td></tr></table></div>';
   const opts = { name: FROM_NAME, htmlBody: html };
   if (REPLY_TO) opts.replyTo = REPLY_TO;
-  MailApp.sendEmail(email, 'Your free ebook: ' + (d.reward_title || 'RealtorOne Live Lab'),
-    'Thank you for joining the RealtorOne Live Lab. Download your ebook: ' + url, opts);
+  MailApp.sendEmail(email, subject, plain, opts);
 }
 
 function sendSales_(d, email) {
