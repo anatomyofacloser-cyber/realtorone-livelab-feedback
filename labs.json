@@ -1,6 +1,6 @@
 {
   "endpoint": "https://script.google.com/macros/s/AKfycbyOp2ZdBeVOddhTlwokSVmKwL3LHlsjFtfh9fK3PVVKNWvtKhfNLuUcX0iVUntPYO2x/exec",
-  "latest": "07",
+  "latest": "08",
   "labs": {
     "05": {
       "number": "05",
@@ -50,6 +50,24 @@
         "Luxury buyer psychology I can use",
         "Dream-led pitch lines that land",
         "Confidence to sell emotion over specs",
+        "Not much"
+      ],
+      "no_ebook": true
+    },
+    "08": {
+      "number": "08",
+      "title": "The Exact Visualization Technique to Become a Millionaire by Selling Dubai Off-Plan Properties",
+      "short": "Visualization Technique",
+      "subtitle": "Learn the exact visualization technique to sell Dubai off-plan properties and think like a millionaire closer.",
+      "date": "2026-11-13",
+      "reward_pdf": "",
+      "reward_title": "",
+      "reward_cover": "",
+      "q2": [
+        "The exact visualization technique I can use",
+        "How to apply it to Dubai off-plan sales",
+        "A millionaire-seller mindset I can practise",
+        "A daily visualization I can start this week",
         "Not much"
       ],
       "no_ebook": true
