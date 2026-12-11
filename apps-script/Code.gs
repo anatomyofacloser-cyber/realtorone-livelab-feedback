@@ -2,15 +2,25 @@
  * RealtorOne Live Lab feedback → Google Sheet + ebook email.
  * Paste into Extensions > Apps Script of your Google Sheet, set SALES_EMAIL, then
  * run setup() once, then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
- * Every submission goes to Responses (all labs; the admin page reads this) AND its own lab tab, e.g. "Lab 06 - From Cold Call to Site Visit".
- * The Sheet is the private admin: Responses (every row), Summary (all labs), Dashboard (one lab, pick in B2).
+ * Every Live Lab submission goes to Responses (all labs; the admin page reads this) AND its own lab tab, e.g. "Lab 06 - From Cold Call to Site Visit".
+ * The 2027 Million-Dirham Blueprint masterclass (lab id blueprint-2027) is the exception: the full answer set is saved on its own tab, "Blueprint 2027".
+ * A short mapped row is also added to Responses so Summary, Dashboard and the admin page still list it. Live Lab columns are unchanged.
+ * The Sheet is the private admin: Responses (every row), Summary (all labs), Dashboard (one lab, pick in B2), Blueprint 2027 (that masterclass only).
  * Nothing here is visible on the public page; doGet only returns a health check.
+ * HEADERS is 21 columns on purpose. Dashboard formulas read Responses!A:U. Do not insert columns into it.
  */
 const SALES_EMAIL = 'PUT_YOUR_SALES_EMAIL_HERE';   // gets an alert for "Yes" / "Tell me more"
 const FROM_NAME   = 'RealtorOne Live Lab';
 const REPLY_TO    = '';                             // optional, e.g. 'team@yourdomain.com'
 const SITE_URL    = 'https://anatomyofacloser-cyber.github.io/realtorone-livelab-feedback/';
 const RESPONSES   = 'Responses';
+const BLUEPRINT_SHEET = 'Blueprint 2027';
+const BLUEPRINT_ID = 'blueprint-2027';
+// Own tab so the masterclass questions are not squeezed into the Live Lab columns.
+const BLUEPRINT_HEADERS = ['Received at','Submitted at (client)','Full name','Mobile','Email','Work email',
+  'Overall rating (1-5)','Relevance (1-5)','Recommend (0-10)','Most valuable part','What to improve','Implement this week',
+  'Income goal 2027','Biggest goal 2027','Biggest challenge','Years in Dubai','Specialisation','Take 2027 forward',
+  'Email sent','Sales alert','Submission ID','User agent'];
 
 // ── Admin login (one-time): type a username + password here, run setAdminPassword ▶, then clear both back to ''. ──
 const SET_ADMIN_USER = '';
@@ -66,11 +76,25 @@ function adminData_() {
   const sh = sheet_(RESPONSES);
   const last = sh.getLastRow();
   const rows = last > 1 ? sh.getRange(2, 1, last - 1, HEADERS.length).getValues() : [];
-  const out = rows.filter(r => r[1]).map((r, i) => ({
-    row: i + 2, received: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), lab: String(r[1]).replace(/^Lab /, ''),
-    lab_title: r[2], name: r[4], email: r[5], whatsapp: String(r[7] || ''), q1: Number(r[8]) || 0, q2: String(r[9] || ''),
-    q3: r[10], q4: Number(r[11]) || 0, q5: r[12], q6: r[13], consent: r[14] === 'Yes', email_sent: String(r[17]) === 'yes'
-  }));
+  const bp = blueprintExtras_();
+  const out = rows.filter(r => r[1]).map((r, i) => {
+    const lab = String(r[1]).replace(/^Lab /, '');
+    const base = {
+      row: i + 2, received: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), lab: lab,
+      lab_title: r[2], name: r[4], email: r[5], whatsapp: String(r[7] || '').replace(/^'/, ''), q1: Number(r[8]) || 0, q2: String(r[9] || ''),
+      q3: r[10], q4: Number(r[11]) || 0, q5: r[12], q6: r[13], consent: r[14] === 'Yes', email_sent: String(r[17]) === 'yes',
+      submission_id: String(r[19] || '')
+    };
+    const extra = bp[base.submission_id];
+    if (extra) { Object.keys(extra).forEach(k => { base[k] = extra[k]; }); }
+    else if (lab === BLUEPRINT_ID) {
+      // Mapped Responses columns, used until a Blueprint 2027 row exists for this submission.
+      base.overall = base.q1; base.valuable = base.q2; base.biggest_goal = String(base.q3 || '');
+      base.relevance = base.q4; base.challenge = String(base.q5 || ''); base.forward = String(base.q6 || '');
+      base.mobile = base.whatsapp || String(r[6] || '').replace(/^'/, '');
+    }
+    return base;
+  });
   const labs = {};
   out.forEach(x => { const l = labs[x.lab] = labs[x.lab] || { lab: x.lab, title: x.lab_title, n: 0, r: 0, c: 0 }; l.n++; l.r += x.q1; l.c += x.q4; });
   Object.values(labs).forEach(l => { l.avg_rating = l.n ? +(l.r / l.n).toFixed(2) : 0; l.avg_confidence = l.n ? +(l.c / l.n).toFixed(2) : 0; delete l.r; delete l.c; });
@@ -84,6 +108,7 @@ function doPost(e) {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const email = String(d.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid email' });
+    if (isBlueprint_(d)) return json_(saveBlueprint_(d, email));
     const sh = sheet_(RESPONSES);
     ensureHeaders_(sh);
     // duplicate protection: same submission id, or same email + lab within 10 minutes
@@ -169,6 +194,7 @@ function sendSales_(d, email) {
 function setup() {
   setupSummary();
   setupDashboard();
+  ensureBlueprintSheet_();
 }
 
 /** Private admin view inside your Sheet. Pick a lab in cell B2; everything below updates. */
@@ -262,6 +288,174 @@ function testEmail() {
     Session.getActiveUser().getEmail(), SITE_URL);
 }
 
+function isBlueprint_(d) {
+  if (!d) return false;
+  const id = String(d.lab == null ? '' : d.lab).trim().toLowerCase();
+  const form = String(d.form == null ? '' : d.form).trim().toLowerCase();
+  return id === BLUEPRINT_ID || form === BLUEPRINT_ID;
+}
+function clip_(s, n) { return String(s == null ? '' : s).trim().slice(0, n || 500); }
+function asText_(s) { s = clip_(s, 500); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function numIn_(v, a, b) {
+  if (v === '' || v == null) return '';
+  const n = Number(v);
+  return (isFinite(n) && n >= a && n <= b) ? n : '';
+}
+/** Creates the Blueprint 2027 tab (or adds any missing header) without touching existing answers or the Live Lab tabs. */
+function ensureBlueprintSheet_() {
+  const sh = sheet_(BLUEPRINT_SHEET);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(BLUEPRINT_HEADERS);
+    sh.getRange(1, 1, 1, BLUEPRINT_HEADERS.length).setFontWeight('bold').setBackground('#F7931E').setFontColor('#1A1A1A');
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  const width = Math.max(sh.getLastColumn(), 1);
+  const have = sh.getRange(1, 1, 1, width).getValues()[0].map(String);
+  if (have[0] !== BLUEPRINT_HEADERS[0]) {
+    sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, BLUEPRINT_HEADERS.length).setValues([BLUEPRINT_HEADERS]).setFontWeight('bold').setBackground('#F7931E').setFontColor('#1A1A1A');
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  const missing = BLUEPRINT_HEADERS.filter(h => have.indexOf(h) === -1);
+  if (missing.length) sh.getRange(1, width + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#F7931E').setFontColor('#1A1A1A');
+  return sh;
+}
+/** Full Blueprint rows keyed by submission id, for the admin page. Read-only: does not create the tab. */
+function blueprintExtras_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(BLUEPRINT_SHEET);
+  if (!sh || sh.getLastRow() < 2) return {};
+  const width = Math.max(sh.getLastColumn(), 1);
+  const headers = sh.getRange(1, 1, 1, width).getValues()[0].map(String);
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  const ix = name => headers.indexOf(name);
+  const map = {};
+  values.forEach(r => {
+    const id = String(ix('Submission ID') < 0 ? '' : r[ix('Submission ID')] || '');
+    if (!id) return;
+    const g = name => { const i = ix(name); return i < 0 ? '' : r[i]; };
+    const npsCell = g('Recommend (0-10)');
+    map[id] = {
+      mobile: String(g('Mobile') || '').replace(/^'/, ''),
+      work_email: String(g('Work email') || ''),
+      overall: Number(g('Overall rating (1-5)')) || 0,
+      relevance: Number(g('Relevance (1-5)')) || 0,
+      nps: (npsCell === '' || npsCell == null) ? null : Number(npsCell),
+      valuable: String(g('Most valuable part') || ''),
+      improve: String(g('What to improve') || ''),
+      implement: String(g('Implement this week') || ''),
+      income_goal: String(g('Income goal 2027') || ''),
+      biggest_goal: String(g('Biggest goal 2027') || ''),
+      challenge: String(g('Biggest challenge') || ''),
+      years: String(g('Years in Dubai') || ''),
+      specialisation: String(g('Specialisation') || ''),
+      forward: String(g('Take 2027 forward') || '')
+    };
+  });
+  return map;
+}
+/**
+ * Blueprint 2027 only. Live Lab submissions never enter here.
+ * Writes every answer to the Blueprint 2027 tab, then one mapped row on Responses
+ * (rating, valuable part, goal, relevance, challenge, 2027 choice, name, email, mobile)
+ * so the existing Summary / Dashboard / admin keep listing it.
+ * "With expert support" alerts SALES_EMAIL. No ebook is sent.
+ */
+function saveBlueprint_(d, email) {
+  const name = clip_(d.name, 80);
+  const mobile = clip_(d.mobile || d.whatsapp || d.phone, 40).replace(/\s+/g, '');
+  const work = clip_(d.work_email, 120).toLowerCase();
+  const overall = numIn_(d.overall_rating != null && d.overall_rating !== '' ? d.overall_rating : d.q1_rating, 1, 5);
+  const relevance = numIn_(d.relevance != null && d.relevance !== '' ? d.relevance : d.q4_confidence, 1, 5);
+  const nps = numIn_(d.nps, 0, 10);
+  const valuable = clip_(d.valuable || d.q2_got, 200);
+  const improve = clip_(d.improve, 500);
+  const implement = clip_(d.implement, 500);
+  const income = clip_(d.income_goal, 40);
+  const goal = clip_(d.biggest_goal || d.q3_most_useful, 300);
+  const challenge = clip_(d.challenge || d.q5_blocker, 200);
+  const years = clip_(d.years, 20);
+  const spec = clip_(d.specialisation, 160);
+  const forward = clip_(d.forward_2027 || d.q6_help, 40);
+  const sid = clip_(d.submission_id, 80);
+  const sh = ensureBlueprintSheet_();
+  const last = sh.getLastRow();
+  if (last > 1) {
+    const width = Math.max(sh.getLastColumn(), BLUEPRINT_HEADERS.length);
+    const headers = sh.getRange(1, 1, 1, width).getValues()[0].map(String);
+    const idCol = Math.max(headers.indexOf('Submission ID'), 0);
+    const emailCol = Math.max(headers.indexOf('Email'), 0);
+    const n = Math.min(300, last - 1);
+    const rows = sh.getRange(last - n + 1, 1, n, width).getValues();
+    const now = Date.now();
+    const dup = rows.some(r => (sid && String(r[idCol]) === sid) ||
+      (String(r[emailCol]).toLowerCase() === email && now - new Date(r[0]).getTime() < 10 * 60 * 1000));
+    if (dup) return { ok: true, duplicate: true };
+  }
+  let sent = 'no', alert = '';
+  try { sendBlueprintThanks_(name, email, d.lab_title); sent = 'thanks-only'; } catch (err) { sent = 'error: ' + String(err.message || err).slice(0, 180); }
+  if (forward === 'With expert support' && SALES_EMAIL.indexOf('@') > 0) {
+    try {
+      sendBlueprintSales_({ name: name, mobile: mobile, work_email: work, forward: forward, income: income, goal: goal, challenge: challenge, years: years, spec: spec, overall: overall, relevance: relevance, nps: nps, valuable: valuable, improve: improve, implement: implement }, email);
+      alert = 'sent';
+    } catch (err) { alert = 'error: ' + String(err.message || err).slice(0, 180); }
+  }
+  const phone = mobile ? "'" + mobile : '';
+  sh.appendRow([new Date(), d.timestamp || '', asText_(name), phone, email, asText_(work),
+    overall === '' ? '' : overall, relevance === '' ? '' : relevance, nps === '' ? '' : nps,
+    asText_(valuable), asText_(improve), asText_(implement), asText_(income), asText_(goal), asText_(challenge),
+    asText_(years), asText_(spec), asText_(forward), sent, alert, sid, clip_(d.user_agent, 180)]);
+  try {
+    const resp = sheet_(RESPONSES);
+    ensureHeaders_(resp);
+    resp.appendRow([new Date(), labKey_(BLUEPRINT_ID), d.lab_title || 'The 2027 Million-Dirham Blueprint', d.timestamp || '', name, email,
+      phone, phone, overall === '' ? '' : overall, valuable, goal, relevance === '' ? '' : relevance, challenge, forward,
+      'No', '', '', sent, alert, sid, clip_(d.user_agent, 180)]);
+  } catch (err) { /* the Blueprint 2027 row is already saved */ }
+  return { ok: true };
+}
+function sendBlueprintThanks_(name, email, labTitle) {
+  const first = String(name || '').trim().split(' ')[0];
+  const html =
+    '<div style="background:#f4f5f7;padding:28px 16px;font-family:Arial,Helvetica,sans-serif">' +
+    '<table align="center" width="100%" style="max-width:520px;background:#ffffff;border-radius:18px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">' +
+    '<div style="font-size:12px;font-weight:bold;letter-spacing:2px;color:#E8401C">REALTORONE</div>' +
+    '<h1 style="font-size:22px;margin:14px 0 8px;color:#171717">Thank you' + (first ? ', ' + esc_(first) : '') + '!</h1>' +
+    '<p style="font-size:15px;line-height:1.55;margin:0 0 12px;color:#171717">Thank you! Your free workbook will be shared with you shortly.</p>' +
+    '<p style="font-size:14px;line-height:1.55;margin:0;color:#5c6168">Your feedback on <b style="color:#171717">' + esc_(labTitle || 'The 2027 Million-Dirham Blueprint') + '</b> has been received.</p>' +
+    '</td></tr></table></div>';
+  const opts = { name: 'RealtorOne', htmlBody: html };
+  if (REPLY_TO) opts.replyTo = REPLY_TO;
+  MailApp.sendEmail(email, 'Thank you — The 2027 Million-Dirham Blueprint',
+    'Thank you! Your free workbook will be shared with you shortly.', opts);
+}
+function sendBlueprintSales_(d, email) {
+  const body = [
+    'Blueprint 2027 — wants expert support',
+    '',
+    'Name: ' + (d.name || '-'),
+    'Mobile: ' + (d.mobile || '-'),
+    'Email: ' + email,
+    'Work email: ' + (d.work_email || '-'),
+    '',
+    'Take 2027 forward: ' + (d.forward || '-'),
+    'Income goal: ' + (d.income || '-'),
+    'Biggest goal: ' + (d.goal || '-'),
+    'Challenge: ' + (d.challenge || '-'),
+    'Years in Dubai: ' + (d.years || '-'),
+    'Specialisation: ' + (d.spec || '-'),
+    '',
+    'Overall: ' + (d.overall === '' ? '-' : d.overall) + '/5',
+    'Relevance: ' + (d.relevance === '' ? '-' : d.relevance) + '/5',
+    'Recommend: ' + (d.nps === '' || d.nps == null ? '-' : d.nps) + '/10',
+    'Most valuable: ' + (d.valuable || '-'),
+    'Improve: ' + (d.improve || '-'),
+    'Implement this week: ' + (d.implement || '-')
+  ].join('\n');
+  MailApp.sendEmail(SALES_EMAIL, 'Blueprint 2027 lead: ' + (d.name || email) + ' (expert support)', body, { name: 'RealtorOne' });
+}
+
 function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(name) || ss.insertSheet(name);
@@ -292,6 +486,7 @@ function splitExistingByLab() {
   const groups = {};
   rows.filter(r => r[1]).forEach(r => { const id = String(r[1]).replace(/^Lab /, ''); (groups[id] = groups[id] || []).push(r); });
   Object.keys(groups).forEach(id => {
+    if (id === BLUEPRINT_ID) return; // full answers live on the Blueprint 2027 tab, not a generic lab tab
     const g = groups[id], tab = labTab_(id, g[0][2]);
     const seen = new Set(tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, HEADERS.length).getValues().map(r => String(r[19]) + '|' + new Date(r[0]).getTime()) : []);
     const add = g.filter(r => !seen.has(String(r[19]) + '|' + new Date(r[0]).getTime()));

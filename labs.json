@@ -71,6 +71,18 @@
         "Not much"
       ],
       "no_ebook": true
+    },
+    "blueprint-2027": {
+      "number": "blueprint-2027",
+      "title": "The 2027 Million-Dirham Blueprint",
+      "short": "Blueprint 2027",
+      "subtitle": "Aanant Bisht, Founder of RealtorOne — a masterclass for Dubai realtors.",
+      "date": "",
+      "kind": "masterclass",
+      "reward_pdf": "",
+      "reward_title": "",
+      "reward_cover": "",
+      "no_ebook": true
     }
   }
 }
