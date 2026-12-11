@@ -20,7 +20,7 @@ main{padding:22px 26px;max-width:1400px;margin:0 auto}
 .p{background:#151517;border:1px solid #2a2a2c;border-radius:16px;padding:16px;overflow:auto}.p h3{font-size:13px;letter-spacing:1px;color:#F5C242;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hb{display:grid;grid-template-columns:minmax(120px,1.4fr) 3fr 40px;gap:8px;align-items:center;font-size:12.5px;margin:7px 0}.hb i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#F8D56B,#C98A12)}.hb .t{background:#2a2a2c;border-radius:6px}.hb em{font-style:normal;text-align:right;color:#ccc}
 table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:#9aa0a6;font-weight:700;padding:8px;border-bottom:1px solid #2a2a2c;white-space:nowrap;position:sticky;top:0;background:#151517}td{padding:8px;border-bottom:1px solid #1f1f22;vertical-align:top}
-tr:hover td{background:#1a1a1d}.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#2a2a2c;white-space:nowrap}.tag.y{background:#F5C242;color:#111}.tag.t{background:rgba(245,194,66,.18);color:#F5C242}
+tr:hover td{background:#1a1a1d}.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#2a2a2c;white-space:nowrap}.tag.y{background:#F5C242;color:#111}.tag.t{background:rgba(245,194,66,.18);color:#F5C242}.tag.e{background:#E8401C;color:#fff}
 .q{border-left:3px solid #F5C242;background:#1c1c1e;border-radius:0 10px 10px 0;padding:9px 12px;margin:8px 0;font-size:13px;font-style:italic}.q small{display:block;font-style:normal;color:#9aa0a6;margin-top:4px}
 .tbl{max-height:520px;overflow:auto}@media(max-width:500px){.kpis{grid-template-columns:1fr 1fr}.k b{font-size:24px}main{padding:14px}.top{padding:14px}}.muted{color:#777;font-size:12.5px}.hide{display:none!important}
 #tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}#tabs .tb{background:#1a1a1d;color:#ccc;border:1px solid #333;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}#tabs .tb.on{background:#F5C242;color:#111;border-color:#F5C242;font-weight:bold}#tabs small{opacity:.7}</style></head><body>
@@ -31,9 +31,9 @@ tr:hover td{background:#1a1a1d}.tag{font-size:11px;font-weight:700;padding:2px 8
 <div class="top"><h2><span class="gold">RealtorOne</span> · Live Lab Admin</h2><select id="lab"></select><button class="btn sm dk" id="rf">↻ Refresh</button><button class="btn sm dk" id="lo">Sign out</button></div><div id="tabs"></div>
 <main>
 <div class="kpis" id="kpis"></div>
-<div class="grid"><div class="p"><h3>Rating distribution</h3><div id="c1"></div></div><div class="p"><h3>Q2 · What they got</h3><div id="c2"></div></div><div class="p"><h3>Q6 · Wants help</h3><div id="c3"></div></div></div>
-<div class="p" style="margin-top:12px"><h3>🔥 Hot leads (Yes / Tell me more) <span class="muted" id="hlc"></span></h3><div class="tbl" id="leads"></div></div>
-<div class="grid"><div class="p"><h3>💬 Consented quotes</h3><div id="quotes"></div></div><div class="p"><h3>Labs overview</h3><div id="labs"></div></div></div>
+<div class="grid"><div class="p"><h3>Rating distribution</h3><div id="c1"></div></div><div class="p"><h3 id="c2t">Q2 · What they got</h3><div id="c2"></div></div><div class="p"><h3 id="c3t">Q6 · Wants help</h3><div id="c3"></div></div></div>
+<div class="p" style="margin-top:12px"><h3><span id="hotTitle">🔥 Hot leads (Yes / Tell me more)</span> <span class="muted" id="hlc"></span></h3><div class="tbl" id="leads"></div></div>
+<div class="grid"><div class="p"><h3 id="quoteTitle">💬 Consented quotes</h3><div id="quotes"></div></div><div class="p"><h3>Labs overview</h3><div id="labs"></div></div></div>
 <div class="p" style="margin-top:12px"><h3>All responses <span style="display:flex;gap:8px"><input id="srch" placeholder="Search name, email, answer…" style="width:260px;padding:7px 10px;font-size:13px"><button class="btn sm" id="csv">⬇ CSV</button></span></h3><div class="tbl" id="all"></div></div>
 <div class="muted" style="margin:14px 0" id="gen"></div>
 </main></div>
@@ -50,8 +50,8 @@ async function load(){const r=await api({action:'data',token:sessionStorage.r1to
   if(!r.ok){sessionStorage.removeItem('r1tok');$('#app').classList.add('hide');$('#login').classList.remove('hide');if(r.error==='auth')$('#lm').textContent='Session expired, please sign in again.';return}
   DATA=r;$('#login').classList.add('hide');$('#app').classList.remove('hide');
   const cur=$('#lab').value;Object.entries(LJ.labs||{}).forEach(([k,v])=>{if(!r.labs[k])r.labs[k]={lab:k,title:v.title,n:0,avg_rating:0,avg_confidence:0};else if(!r.labs[k].title)r.labs[k].title=v.title});const labs=Object.keys(r.labs).sort().reverse();
-  $('#lab').innerHTML='<option value="all">All labs</option>'+labs.map(l=>`<option value="${esc(l)}">Lab ${esc(l)} · ${esc(r.labs[l].title||'')}</option>`).join('');
-  $('#tabs').innerHTML=['all'].concat(labs).map(l=>`<button class="tb" data-l="${esc(l)}">${l==='all'?'All labs':'Lab '+esc(l)+' · '+esc((LJ.labs[l]&&LJ.labs[l].short)||r.labs[l].title||'')} <small>(${l==='all'?r.responses.length:r.labs[l].n})</small></button>`).join('');
+  $('#lab').innerHTML='<option value="all">All labs</option>'+labs.map(l=>`<option value="${esc(l)}">${esc(optLabel(l,r.labs[l]||{}))}</option>`).join('');
+  $('#tabs').innerHTML=['all'].concat(labs).map(l=>`<button class="tb" data-l="${esc(l)}">${l==='all'?'All labs':esc(tabLabel(l,r.labs[l]||{}))} <small>(${l==='all'?r.responses.length:(r.labs[l]?r.labs[l].n:0)})</small></button>`).join('');
   document.querySelectorAll('#tabs .tb').forEach(b=>b.onclick=()=>{$('#lab').value=b.dataset.l;render()});
   $('#lab').value=cur&&(cur==='all'||labs.includes(cur))?cur:(labs[0]||'all');render()}
 const _render=render;render=function(){document.querySelectorAll('#tabs .tb').forEach(b=>b.classList.toggle('on',b.dataset.l===$('#lab').value));return _render.apply(this,arguments)};$('#lab').onchange=render;$('#srch').oninput=()=>renderAll(rows());$('#rf').onclick=load;
@@ -63,22 +63,47 @@ function donut(el,pairs){const tot=pairs.reduce((a,p)=>a+p[1],0);const cols=['#F
   el.innerHTML=`<div style="display:flex;gap:18px;align-items:center"><svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" stroke="#2a2a2c" stroke-width="22" fill="none"/>${svg}<text x="70" y="76" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${tot}</text></svg><div>${pairs.map(([k,v],i)=>`<div style="font-size:13px;margin:6px 0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${cols[i]};margin-right:6px"></span>${esc(k)}: <b>${v}</b> ${tot?'('+Math.round(v/tot*100)+'%)':''}</div>`).join('')}</div></div>`}
 const waLink=n=>{const d=String(n||'').replace(/[^\d]/g,'');return d?`<a href="https://wa.me/${d}" target="_blank" rel="noopener">${esc(n)}</a>`:'<span class="muted">–</span>'};
 const mail=e=>e?`<a href="mailto:${esc(e)}">${esc(e)}</a>`:'';
-const tag=q=>`<span class="tag ${q==='Yes'?'y':q==='Tell me more'?'t':''}">${esc(q)}</span>`;
+const tag=q=>`<span class="tag ${q==='Yes'?'y':q==='Tell me more'?'t':q==='With expert support'?'e':''}">${esc(q)}</span>`;
+const meta=l=>(LJ.labs||{})[l]||{};
+const isMaster=l=>meta(l).kind==='masterclass';
+function optLabel(l,info){return isMaster(l)?((meta(l).short||l)+' · '+(info.title||meta(l).title||'')):('Lab '+l+' · '+(info.title||''))}
+function tabLabel(l,info){return isMaster(l)?(meta(l).short||meta(l).title||l):('Lab '+l+' · '+((meta(l).short)||info.title||''))}
+const isHot=x=>x.q6==='Yes'||x.q6==='Tell me more'||x.q6==='With expert support'||x.forward==='With expert support';
+function bpOf(x){const nps=(x.nps===0||x.nps)?Number(x.nps):null;return{
+  rating:Number(x.overall||x.q1)||0,relevance:Number(x.relevance||x.q4)||0,nps:Number.isFinite(nps)?nps:null,
+  valuable:x.valuable||x.q2||'',improve:x.improve||'',implement:x.implement||'',income:x.income_goal||'',
+  goal:x.biggest_goal||x.q3||'',challenge:x.challenge||x.q5||'',years:x.years||'',spec:x.specialisation||'',
+  forward:x.forward||x.q6||'',mobile:String(x.mobile||x.whatsapp||'').replace(/^'/,'')}}
 const dt=s=>{const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
-function render(){const R=rows(),n=R.length,avg=k=>n?(R.reduce((a,x)=>a+x[k],0)/n).toFixed(2):'–';const hot=R.filter(x=>x.q6==='Yes'||x.q6==='Tell me more');
-  $('#kpis').innerHTML=[['Responses',n],['Avg rating',avg('q1')+(n?' ★':'')],['Avg confidence',avg('q4')],['Ebooks sent',R.filter(x=>x.email_sent).length],['Hot leads',hot.length]].map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('');
-  bars($('#c1'),[5,4,3,2,1].map(i=>[i+' ★',R.filter(x=>x.q1===i).length]));
-  const q2={};R.forEach(x=>x.q2.split(';').map(s=>s.trim()).filter(Boolean).forEach(o=>q2[o]=(q2[o]||0)+1));bars($('#c2'),Object.entries(q2).sort((a,b)=>b[1]-a[1]));
-  donut($('#c3'),['Yes','Tell me more','Not now'].map(o=>[o,R.filter(x=>x.q6===o).length]));
-  $('#hlc').textContent=hot.length+' leads';
-  $('#leads').innerHTML=hot.length?`<table><tr><th>Received</th><th>Lab</th><th>Name</th><th>Wants</th><th>Email</th><th>WhatsApp</th><th>Rating</th><th>Conf.</th><th>Blocker</th></tr>${hot.map(x=>`<tr><td>${dt(x.received)}</td><td>${esc(x.lab)}</td><td><b>${esc(x.name||'–')}</b></td><td>${tag(x.q6)}</td><td>${mail(x.email)}</td><td>${waLink(x.whatsapp)}</td><td>${x.q1}★</td><td>${x.q4}</td><td>${esc(x.q5)}</td></tr>`).join('')}</table>`:'<div class="muted">No hot leads yet</div>';
-  const qs=R.filter(x=>x.consent&&String(x.q3||'').trim()).slice(0,8);$('#quotes').innerHTML=qs.length?qs.map(x=>`<div class="q">"${esc(x.q3)}"<small>— ${esc((x.name||'Attendee').split(' ')[0])} · Lab ${esc(x.lab)} · ${x.q1}★</small></div>`).join(''):'<div class="muted">No consented quotes yet</div>';
-  const L=Object.values(DATA.labs).sort((a,b)=>b.lab.localeCompare(a.lab));$('#labs').innerHTML=`<table><tr><th>Lab</th><th>Title</th><th>Resp.</th><th>Avg ★</th><th>Avg conf.</th></tr>${L.map(l=>`<tr><td>${esc(l.lab)}</td><td>${esc(l.title)}</td><td>${l.n}</td><td>${l.avg_rating}</td><td>${l.avg_confidence}</td></tr>`).join('')}</table>`;
+function render(){const R=rows(),n=R.length,bp=$('#lab').value==='blueprint-2027',avg=k=>n?(R.reduce((a,x)=>a+(Number(x[k])||0),0)/n).toFixed(2):'–';const hot=R.filter(isHot);
+  if(bp){const vals=R.map(bpOf);const scored=vals.filter(v=>v.nps!==null);const npsAvg=scored.length?(scored.reduce((a,v)=>a+v.nps,0)/scored.length).toFixed(1):'–';const rels=vals.filter(v=>v.relevance);const relAvg=rels.length?(rels.reduce((a,v)=>a+v.relevance,0)/rels.length).toFixed(2):'–';
+    $('#kpis').innerHTML=[['Responses',n],['Avg rating',avg('q1')+(n?' ★':'')],['Avg relevance',relAvg],['Avg recommend',npsAvg],['Expert support',hot.length]].map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('');
+    $('#c2t').textContent='Most valuable part';$('#c3t').textContent='Take 2027 forward';$('#hotTitle').textContent='🤝 Expert support';$('#quoteTitle').textContent='🎯 2027 goals';
+    bars($('#c1'),[5,4,3,2,1].map(i=>[i+' ★',vals.filter(v=>v.rating===i).length]));
+    const qv={};vals.forEach(v=>{if(v.valuable)qv[v.valuable]=(qv[v.valuable]||0)+1});bars($('#c2'),Object.entries(qv).sort((a,b)=>b[1]-a[1]));
+    donut($('#c3'),['With expert support','Not sure yet','On my own'].map(o=>[o,vals.filter(v=>v.forward===o).length]));
+    $('#leads').innerHTML=hot.length?`<table><tr><th>Received</th><th>Name</th><th>Mobile</th><th>Email</th><th>Work email</th><th>Income</th><th>Challenge</th><th>Biggest goal</th></tr>${hot.map(x=>{const v=bpOf(x);return `<tr><td>${dt(x.received)}</td><td><b>${esc(x.name||'–')}</b></td><td>${waLink(v.mobile)}</td><td>${mail(x.email)}</td><td>${mail(x.work_email||'')}</td><td>${esc(v.income)}</td><td>${esc(v.challenge)}</td><td>${esc(v.goal)}</td></tr>`}).join('')}</table>`:'<div class="muted">No one has asked for expert support yet</div>';
+    const gs=R.filter(x=>String(bpOf(x).goal||'').trim()).slice(0,8);
+    $('#quotes').innerHTML=gs.length?gs.map(x=>{const v=bpOf(x);return `<div class="q">"${esc(v.goal)}"<small>— ${esc((x.name||'Attendee').split(' ')[0])} · ${esc(v.income||'')} · ${esc(v.challenge||'')}</small></div>`}).join(''):'<div class="muted">No goals yet</div>';
+  }else{
+    $('#kpis').innerHTML=[['Responses',n],['Avg rating',avg('q1')+(n?' ★':'')],['Avg confidence',avg('q4')],['Ebooks sent',R.filter(x=>x.email_sent).length],['Hot leads',hot.length]].map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('');
+    $('#c2t').textContent='Q2 · What they got';$('#c3t').textContent='Q6 · Wants help';$('#hotTitle').textContent='🔥 Hot leads (Yes / Tell me more)';$('#quoteTitle').textContent='💬 Consented quotes';
+    bars($('#c1'),[5,4,3,2,1].map(i=>[i+' ★',R.filter(x=>x.q1===i).length]));
+    const q2={};R.forEach(x=>String(x.q2||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(o=>q2[o]=(q2[o]||0)+1));bars($('#c2'),Object.entries(q2).sort((a,b)=>b[1]-a[1]));
+    donut($('#c3'),['Yes','Tell me more','Not now'].map(o=>[o,R.filter(x=>x.q6===o).length]));
+    $('#leads').innerHTML=hot.length?`<table><tr><th>Received</th><th>Lab</th><th>Name</th><th>Wants</th><th>Email</th><th>WhatsApp</th><th>Rating</th><th>Conf.</th><th>Blocker</th></tr>${hot.map(x=>`<tr><td>${dt(x.received)}</td><td>${esc(x.lab)}</td><td><b>${esc(x.name||'–')}</b></td><td>${tag(x.forward||x.q6)}</td><td>${mail(x.email)}</td><td>${waLink(x.whatsapp)}</td><td>${x.q1}★</td><td>${x.q4}</td><td>${esc(x.q5)}</td></tr>`).join('')}</table>`:'<div class="muted">No hot leads yet</div>';
+    const qs=R.filter(x=>x.consent&&String(x.q3||'').trim()).slice(0,8);$('#quotes').innerHTML=qs.length?qs.map(x=>`<div class="q">"${esc(x.q3)}"<small>— ${esc((x.name||'Attendee').split(' ')[0])} · Lab ${esc(x.lab)} · ${x.q1}★</small></div>`).join(''):'<div class="muted">No consented quotes yet</div>';
+  }
+  $('#hlc').textContent=hot.length+(bp?' asking for support':' leads');
+  const L=Object.values(DATA.labs).sort((a,b)=>b.lab.localeCompare(a.lab));$('#labs').innerHTML=`<table><tr><th>Lab</th><th>Title</th><th>Resp.</th><th>Avg ★</th><th>Avg conf.</th></tr>${L.map(l=>`<tr><td>${esc(isMaster(l.lab)?(meta(l.lab).short||l.lab):l.lab)}</td><td>${esc(l.title)}</td><td>${l.n}</td><td>${l.avg_rating}</td><td>${l.avg_confidence}</td></tr>`).join('')}</table>`;
   $('#gen').textContent='Loaded '+new Date(DATA.generated).toLocaleString()+' · '+DATA.responses.length+' responses in the sheet';renderAll(R)}
-function renderAll(R){const s=$('#srch').value.trim().toLowerCase();const F=s?R.filter(x=>JSON.stringify(x).toLowerCase().includes(s)):R;window._F=F;
+function renderAll(R){const s=$('#srch').value.trim().toLowerCase();const F=s?R.filter(x=>JSON.stringify(x).toLowerCase().includes(s)):R;window._F=F;const bp=$('#lab').value==='blueprint-2027';
+  if(bp){$('#all').innerHTML=F.length?`<table><tr><th>Received</th><th>Name</th><th>Mobile</th><th>Email</th><th>Work email</th><th>Rating</th><th>Relevance</th><th>Recommend</th><th>Valuable</th><th>Improve</th><th>This week</th><th>Income</th><th>Goal</th><th>Challenge</th><th>Years</th><th>Specialisation</th><th>2027</th></tr>${F.map(x=>{const v=bpOf(x);return `<tr><td>${dt(x.received)}</td><td>${esc(x.name)}</td><td>${waLink(v.mobile)}</td><td>${mail(x.email)}</td><td>${mail(x.work_email||'')}</td><td>${v.rating||''}</td><td>${v.relevance||''}</td><td>${v.nps===null?'':v.nps}</td><td>${esc(v.valuable)}</td><td>${esc(v.improve)}</td><td>${esc(v.implement)}</td><td>${esc(v.income)}</td><td>${esc(v.goal)}</td><td>${esc(v.challenge)}</td><td>${esc(v.years)}</td><td>${esc(v.spec)}</td><td>${tag(v.forward)}</td></tr>`}).join('')}</table>`:'<div class="muted">No matching responses</div>';return}
   $('#all').innerHTML=F.length?`<table><tr><th>Row</th><th>Received</th><th>Lab</th><th>Name</th><th>Email</th><th>WhatsApp</th><th>Q1</th><th>Q2 got</th><th>Q3 most useful</th><th>Q4</th><th>Q5 blocker</th><th>Q6</th><th>Consent</th><th>Ebook</th></tr>${F.map(x=>`<tr><td>${x.row}</td><td>${dt(x.received)}</td><td>${esc(x.lab)}</td><td>${esc(x.name)}</td><td>${mail(x.email)}</td><td>${waLink(x.whatsapp)}</td><td>${x.q1}</td><td>${esc(x.q2)}</td><td>${esc(x.q3)}</td><td>${x.q4}</td><td>${esc(x.q5)}</td><td>${tag(x.q6)}</td><td>${x.consent?'Yes':'No'}</td><td>${x.email_sent?'✓':'–'}</td></tr>`).join('')}</table>`:'<div class="muted">No matching responses</div>'}
-$('#csv').onclick=()=>{const F=window._F||[];const cols=['row','received','lab','lab_title','name','email','whatsapp','q1','q2','q3','q4','q5','q6','consent','email_sent'];
+$('#csv').onclick=()=>{const F=window._F||[];const bp=$('#lab').value==='blueprint-2027';
+  const cols=bp?['received','name','mobile','email','work_email','overall','relevance','nps','valuable','improve','implement','income_goal','biggest_goal','challenge','years','specialisation','forward']:['row','received','lab','lab_title','name','email','whatsapp','q1','q2','q3','q4','q5','q6','consent','email_sent'];
   const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const csv=[cols.join(',')].concat(F.map(x=>cols.map(k=>c(x[k])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='livelab-responses-'+$('#lab').value+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+  const row=x=>{if(!bp)return x;const v=bpOf(x);return Object.assign({},x,{mobile:v.mobile,overall:v.rating,relevance:v.relevance,nps:v.nps===null?'':v.nps,valuable:v.valuable,improve:v.improve,implement:v.implement,income_goal:v.income,biggest_goal:v.goal,challenge:v.challenge,years:v.years,specialisation:v.spec,forward:v.forward,work_email:x.work_email||''})};
+  const csv=[cols.join(',')].concat(F.map(x=>cols.map(k=>c(row(x)[k])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='livelab-responses-'+$('#lab').value+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 boot();
 </script></body></html>

@@ -90,3 +90,21 @@ Open the admin URL and sign in. You'll see:
 - the full responses table, with search and **CSV export**
 
 Anyone with the admin password can see the data, so don't share it. Rows deleted from the Sheet disappear from the admin page after **Refresh**.
+
+## Blueprint 2027 masterclass
+
+Form: https://anatomyofacloser-cyber.github.io/realtorone-livelab-feedback/blueprint-2027/
+
+This form is separate from the numbered Live Labs. It does not offer an ebook. Full answers are stored on a sheet tab named **Blueprint 2027**. A short copy also lands on **Responses** (lab id `Lab blueprint-2027`) so this page and the Summary still list it. Existing lab rows are unchanged.
+
+The script does **not** store arbitrary extra fields on the Live Lab columns. These Blueprint answers need the Code.gs update below: mobile, work email, relevance, recommend score (0–10), most valuable part, what to improve, implement this week, income goal, biggest goal, challenge, years in Dubai, specialisation, and "How do you want to take 2027 forward?".
+
+**Redeploy once** (the web app URL stays the same):
+
+1. Open the Google Sheet **RealtorOne Live Lab Feedback** → **Extensions → Apps Script**.
+2. Select all of `Code.gs`, delete it, and paste the repo file **apps-script/Code.gs**. Click **Save**.
+3. If pasting cleared it, put the sales inbox back on the `SALES_EMAIL` line. Leave `SET_ADMIN_USER` and `SET_ADMIN_PASS` as `''`. Click **Save**.
+4. **Deploy → Manage deployments** → pencil **Edit** on the existing **Web app** → **Version: New version** → **Deploy**. Do not create a second web app.
+5. Optional: choose **setup** in the function dropdown and click **Run** if you want the **Blueprint 2027** tab created before the first response. This rebuilds Summary and Dashboard and does not delete Responses. If you skip it, the tab is created on the first Blueprint submission.
+
+"With expert support" emails `SALES_EMAIL` only after this redeploy. Until then, a submission still saves name, email, mobile, overall rating, most valuable part, biggest goal, relevance, challenge and the 2027 choice on the Responses tab, and the other answers are not stored yet.

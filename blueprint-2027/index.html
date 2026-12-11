@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F7">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>The 2027 Million-Dirham Blueprint — Your Feedback</title>
+<style>
+@font-face{font-family:Poppins;src:url(../fonts/poppins-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-800.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}
+*{margin:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  font-family:Poppins,system-ui,sans-serif;color:#171717;-webkit-font-smoothing:antialiased;
+  background-color:#F4F5F7;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cpath fill='%23e9ebf0' d='M0 0h120L50 78z'/%3E%3Cpath fill='%23e3e6ec' d='M120 0l100 36-70 62-50-28z'/%3E%3Cpath fill='%23f7f8fa' d='M0 90l78-24 46 58-90 28z'/%3E%3Cpath fill='%23eceef3' d='M130 78l90-8v78l-96 8z'/%3E%3Cpath fill='%23e6e9ef' d='M0 168l96-26 28 78H0z'/%3E%3Cpath fill='%23f3f5f8' d='M110 150l110-18v88H96z'/%3E%3C/svg%3E"),
+    radial-gradient(900px 420px at 110% -10%, rgba(247,147,30,.18), transparent 55%),
+    radial-gradient(720px 420px at -15% 110%, rgba(232,64,28,.13), transparent 52%);
+  background-size:220px 220px,auto,auto;
+}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.o1{width:280px;height:280px;top:-100px;right:-90px;opacity:.5;
+  background:radial-gradient(circle at 32% 28%, #fff 0%, #FFE3C4 14%, #F7931E 46%, #E8401C 78%);
+  box-shadow:inset -22px -26px 40px rgba(120,32,8,.28), 0 18px 40px rgba(232,64,28,.18)}
+.o2{width:230px;height:230px;bottom:-80px;left:-80px;opacity:.42;
+  background:radial-gradient(circle at 34% 30%, #fff 0%, #FFD2BE 18%, #F15A24 52%, #C43218 82%);
+  box-shadow:inset -16px -18px 30px rgba(110,28,8,.25), 0 16px 36px rgba(232,64,28,.16)}
+.o3{width:84px;height:84px;top:46%;left:-24px;opacity:.7;
+  background:radial-gradient(circle at 32% 28%, #fff 0 18%, #F7931E 62%, #E8401C 100%);
+  box-shadow:inset -8px -10px 14px rgba(160,50,10,.28), 0 10px 18px rgba(247,147,30,.28)}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 16px calc(118px + env(safe-area-inset-bottom))}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.logo{font-size:12px;font-weight:800;letter-spacing:.22em;
+  background:linear-gradient(90deg,#F7931E,#E8401C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E8401C;background:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 6px 16px rgba(23,23,23,.06)}
+h1{font-size:clamp(1.55rem,7vw,2rem);line-height:1.12;font-weight:800;letter-spacing:-.03em;color:#161616}
+.intro{margin-top:8px;color:#5c6168;font-size:14.5px;line-height:1.45;font-weight:500}
+.gift{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border-radius:18px;color:#fff;font-size:14px;font-weight:650;line-height:1.4;
+  background:linear-gradient(105deg,#E86A12 0%,#F15A24 42%,#E8401C 100%);
+  box-shadow:0 12px 28px rgba(232,64,28,.28)}
+.gico{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:16px;
+  background:radial-gradient(circle at 32% 28%, #fff, #ffe0c4 55%, #ffc48a);
+  box-shadow:inset -3px -4px 8px rgba(180,60,10,.25), 0 6px 10px rgba(0,0,0,.12)}
+.pips{display:flex;gap:8px;list-style:none;margin:16px 0 8px}
+.pips li{flex:1;text-align:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8b9098;padding-bottom:8px;border-bottom:3px solid #E1E3E8}
+.pips li.on{color:#E8401C;border-color:#E8401C}
+.pips li.done{color:#171717;border-color:#F7931E}
+.stepno{font-size:12px;font-weight:600;color:#6b7078;margin-bottom:12px}
+.sheet{background:rgba(255,255,255,.94);border-radius:26px;padding:6px 14px 8px;margin-bottom:14px;
+  box-shadow:0 18px 44px rgba(23,23,23,.06), 0 0 0 1px rgba(255,255,255,.85) inset, 0 0 0 1px rgba(23,23,23,.04)}
+.sheet.final{background:
+  linear-gradient(#fff,#fff) padding-box,
+  linear-gradient(135deg,#F7931E,#E8401C) border-box;
+  border:1.5px solid transparent;box-shadow:0 16px 40px rgba(232,64,28,.14)}
+.sh{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#E8401C;padding:14px 0 0}
+.field{padding:15px 0;border-top:1px solid #F0F1F4}
+.sheet .field:first-of-type{border-top:0}
+.ql{font-size:15px;font-weight:650;line-height:1.35;color:#171717}
+.keep{white-space:nowrap}
+.req{margin-left:3px}
+.ql em,.optl{font-style:normal;font-weight:500;color:#6b7078;font-size:12.5px}
+.req{color:#E8401C;font-weight:700}
+.out{float:right;font-size:13px;font-weight:700;color:#E8401C}
+.out:empty{display:none}
+.hint{margin-top:6px;font-size:12.5px;color:#6b7078;line-height:1.4}
+.stars{display:flex;gap:8px;margin-top:10px}
+.stars button,.nps button{border:1.5px solid #E4E6EB;background:#fff;color:#C5C8CE;border-radius:14px;cursor:pointer;font-family:inherit}
+.stars button{flex:1;max-width:64px;height:52px;font-size:22px}
+.stars button.on{color:#fff;border-color:transparent;background:linear-gradient(160deg,#F7931E,#E8401C);box-shadow:0 8px 16px rgba(232,64,28,.28)}
+.nps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.nps button{height:44px;font-weight:700;font-size:14px;color:#3a3d42}
+.nps button.on{color:#fff;border-color:transparent;background:linear-gradient(160deg,#F7931E,#E8401C);box-shadow:0 6px 14px rgba(232,64,28,.25)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:#8b9098;margin-top:6px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid #E4E6EB;border-radius:14px;padding:12px;font:600 14.5px/1.35 Poppins,system-ui;color:#171717;cursor:pointer}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid #C8CCD4;flex:none;margin-top:0}
+.opt.on{background:#FFF6F1;border-color:#E8401C;box-shadow:0 8px 18px rgba(232,64,28,.12)}
+.opt.on .dot{border-color:#E8401C;background:radial-gradient(circle,#E8401C 0 5px,transparent 5.5px);box-shadow:0 4px 8px rgba(232,64,28,.25)}
+label.lb{display:block;font-size:13px;font-weight:650;margin:12px 0 6px;color:#171717}
+label.lb:first-child{margin-top:4px}
+input,select,textarea{width:100%;font:500 16px/1.3 Poppins,system-ui;color:#171717;background:#F6F7F9;border:1.5px solid #E6E8EE;border-radius:12px;padding:12px 12px;outline:none}
+textarea{resize:vertical;min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:#E8401C;background:#fff;box-shadow:0 0 0 4px rgba(232,64,28,.12)}
+.phone{display:flex;gap:8px}
+.phone input{flex:1;min-width:0;width:auto}
+.phone select{width:132px;flex:none;background:#F6F7F9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235c6168' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;padding-right:28px}
+#ccOther{width:88px;flex:none}
+.err{display:none;color:#9F1239;font-size:12.5px;font-weight:650;margin-top:8px}
+.err.on{display:block}
+.field[aria-invalid="true"] .ql{color:#9F1239}
+.priv{font-size:12.5px;color:#6b7078;text-align:center;margin:4px 8px 0}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(244,245,247,0),rgba(244,245,247,.94) 28%,#F4F5F7)}
+.btn{display:block;width:min(100%,528px);margin:0 auto;border:0;cursor:pointer;border-radius:16px;padding:15px 16px 13px;color:#fff;font:800 16px/1.2 Poppins,system-ui;text-align:center;
+  background:linear-gradient(120deg,#F7931E 0%,#F15A24 38%,#E8401C 100%);
+  box-shadow:0 12px 24px rgba(232,64,28,.32)}
+.btn small{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}
+.btn:disabled{opacity:.55;cursor:default}
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:0;border:0;background:none;color:#E8401C;font:700 13px Poppins,system-ui;cursor:pointer}
+.ty{text-align:center;padding:28px 8px 10px}
+.mark{width:92px;height:92px;margin:8px auto 16px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:700;
+  background:radial-gradient(circle at 32% 28%, #fff 0%, #FFD7A8 16%, #F7931E 48%, #E8401C 80%);
+  box-shadow:inset -10px -14px 20px rgba(120,30,8,.25), 0 16px 30px rgba(232,64,28,.28)}
+.ty h1{font-size:1.8rem;letter-spacing:-.03em;font-weight:800}
+.ty .gift{text-align:left;margin-top:18px}
+.again{margin-top:18px;border:0;background:none;color:#6b7078;font:600 13px Poppins,system-ui;cursor:pointer;text-decoration:underline}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid rgba(232,64,28,.45);outline-offset:2px}
+@media(min-width:480px){.nps{grid-template-columns:repeat(11,1fr)}.wrap{padding-top:36px}}
+@media(max-width:480px){.phone{flex-direction:column}.phone select,#ccOther,.phone input{width:100%;flex:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="orb o1" aria-hidden="true"></div>
+<div class="orb o2" aria-hidden="true"></div>
+<div class="orb o3" aria-hidden="true"></div>
+<div class="wrap">
+<header id="top">
+  <div class="brand"><div class="logo">REALTORONE</div><div class="chip">Dubai</div></div>
+  <h1>The 2027 Million-Dirham Blueprint — Your Feedback</h1>
+  <p class="intro">Aanant Bisht, Founder of RealtorOne — two minutes for Dubai realtors.</p>
+  <p class="gift" role="note"><span class="gico" aria-hidden="true">🎁</span><span>Fill in this feedback form and get a FREE 2027 Million-Dirham Blueprint Workbook.</span></p>
+  <ol class="pips" id="pips">
+    <li id="pip1" class="on">Session</li>
+    <li id="pip2">2027 goals</li>
+    <li id="pip3">Details</li>
+  </ol>
+  <p class="stepno" id="stepLabel">Step 1 of 3 · about 2 minutes</p>
+</header>
+
+<form id="f" novalidate>
+<section id="s1">
+  <div class="sheet">
+    <h2 class="sh">Session feedback</h2>
+    <div class="field" data-field="overall">
+      <div class="ql" id="l-overall"><span class="out" id="overallOut"></span>Overall, how would you rate the <span class="keep">session?<span class="req">*</span></span></div>
+      <div class="stars" id="overall" role="radiogroup" aria-labelledby="l-overall"></div>
+      <div class="err" id="err-overall"></div>
+    </div>
+    <div class="field" data-field="relevance">
+      <div class="ql" id="l-relevance"><span class="out" id="relevanceOut"></span>How relevant was the content to your <span class="keep">business?<span class="req">*</span></span></div>
+      <div class="stars" id="relevance" role="radiogroup" aria-labelledby="l-relevance"></div>
+      <div class="err" id="err-relevance"></div>
+    </div>
+    <div class="field" data-field="nps">
+      <div class="ql" id="l-nps"><span class="out" id="npsOut"></span>How likely are you to recommend this session to another <span class="keep">realtor?<span class="req">*</span></span></div>
+      <div class="nps" id="nps" role="radiogroup" aria-labelledby="l-nps"></div>
+      <div class="scale"><span>0 · Not likely</span><span>10 · Very likely</span></div>
+      <div class="err" id="err-nps"></div>
+    </div>
+    <div class="field" data-field="valuable">
+      <div class="ql" id="l-valuable">Most valuable part<span class="req">*</span> <em>Pick one</em></div>
+      <div class="opts" id="valuable" role="radiogroup" aria-labelledby="l-valuable"></div>
+      <div class="err" id="err-valuable"></div>
+    </div>
+    <div class="field" data-field="improve">
+      <label class="ql" for="improve">What could we improve? <em>(optional)</em></label>
+      <textarea id="improve" maxlength="500" placeholder="Optional — one thing we could do better"></textarea>
+    </div>
+    <div class="field" data-field="implement">
+      <label class="ql" for="implement">One thing you will implement this week <em>(optional)</em></label>
+      <textarea id="implement" maxlength="500" placeholder="Optional — one action for this week"></textarea>
+    </div>
+  </div>
+</section>
+
+<section id="s2" hidden>
+  <button type="button" class="back" id="back2">← Back</button>
+  <div class="sheet">
+    <h2 class="sh">Your 2027 goals</h2>
+    <div class="field" data-field="income">
+      <div class="ql" id="l-income">What is your income goal for 2027?<span class="req">*</span></div>
+      <div class="opts" id="income" role="radiogroup" aria-labelledby="l-income"></div>
+      <div class="err" id="err-income"></div>
+    </div>
+    <div class="field" data-field="goal">
+      <label class="ql" for="goal">What is your biggest goal for 2027?<span class="req">*</span></label>
+      <input id="goal" maxlength="200" placeholder="One sentence" autocomplete="off">
+      <div class="err" id="err-goal"></div>
+    </div>
+    <div class="field" data-field="challenge">
+      <div class="ql" id="l-challenge">What is your biggest challenge right now?<span class="req">*</span></div>
+      <div class="opts" id="challenge" role="radiogroup" aria-labelledby="l-challenge"></div>
+      <input id="challengeOther" hidden maxlength="120" placeholder="Tell us briefly (optional)" style="margin-top:8px">
+      <div class="err" id="err-challenge"></div>
+    </div>
+    <div class="field" data-field="years">
+      <div class="ql" id="l-years">How many years have you been a realtor in Dubai?<span class="req">*</span></div>
+      <div class="opts" id="years" role="radiogroup" aria-labelledby="l-years"></div>
+      <div class="err" id="err-years"></div>
+    </div>
+    <div class="field" data-field="spec">
+      <label class="ql" for="spec">Which specialisation are you focusing on? <em>(optional)</em></label>
+      <input id="spec" maxlength="160" placeholder="e.g. area, off-plan, luxury" autocomplete="off">
+    </div>
+  </div>
+</section>
+
+<section id="s3" hidden>
+  <button type="button" class="back" id="back3">← Back</button>
+  <div class="sheet">
+    <h2 class="sh">Your details</h2>
+    <div class="field" data-field="name">
+      <label class="lb" for="name">Full name<span class="req">*</span></label>
+      <input id="name" maxlength="80" autocomplete="name" placeholder="Your full name">
+      <div class="err" id="err-name"></div>
+    </div>
+    <div class="field" data-field="mobile">
+      <label class="lb" for="mobile">Mobile number<span class="req">*</span></label>
+      <div class="phone">
+        <select id="cc" aria-label="Country code">
+          <option value="971" selected>UAE +971</option>
+          <option value="91">India +91</option>
+          <option value="44">UK +44</option>
+          <option value="1">US / CA +1</option>
+          <option value="966">KSA +966</option>
+          <option value="974">Qatar +974</option>
+          <option value="965">Kuwait +965</option>
+          <option value="973">Bahrain +973</option>
+          <option value="968">Oman +968</option>
+          <option value="92">Pakistan +92</option>
+          <option value="63">Philippines +63</option>
+          <option value="20">Egypt +20</option>
+          <option value="27">S. Africa +27</option>
+          <option value="61">Australia +61</option>
+          <option value="33">France +33</option>
+          <option value="49">Germany +49</option>
+          <option value="234">Nigeria +234</option>
+          <option value="86">China +86</option>
+          <option value="other">Other</option>
+        </select>
+        <input id="ccOther" hidden inputmode="tel" maxlength="5" placeholder="+code" aria-label="Country calling code" autocomplete="tel-country-code">
+        <input id="mobile" type="tel" inputmode="tel" maxlength="18" placeholder="50 123 4567" autocomplete="tel-national">
+      </div>
+      <p class="hint" id="mobileHint">UAE +971 is selected. Choose another code for an international number.</p>
+      <div class="err" id="err-mobile"></div>
+    </div>
+    <div class="field" data-field="email">
+      <label class="lb" for="email">Email<span class="req">*</span></label>
+      <input id="email" type="email" inputmode="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
+      <div class="err" id="err-email"></div>
+    </div>
+    <div class="field" data-field="work">
+      <label class="lb" for="work">Work email <em>(optional)</em></label>
+      <input id="work" type="email" inputmode="email" maxlength="120" placeholder="name@yourcompany.com" autocomplete="email">
+      <div class="err" id="err-work"></div>
+    </div>
+  </div>
+  <div class="sheet final">
+    <h2 class="sh">Last question</h2>
+    <div class="field" data-field="forward">
+      <div class="ql" id="l-forward">How do you want to take 2027 forward?<span class="req">*</span></div>
+      <div class="opts" id="forward" role="radiogroup" aria-labelledby="l-forward"></div>
+      <div class="err" id="err-forward"></div>
+    </div>
+  </div>
+  <p class="priv">Only the RealtorOne team sees this.</p>
+</section>
+</form>
+
+<section id="thanks" class="ty" hidden>
+  <div class="brand" style="justify-content:center"><div class="logo">REALTORONE</div></div>
+  <div class="mark" aria-hidden="true">✓</div>
+  <h1>Thank you<span id="tyName"></span>!</h1>
+  <p class="intro">Your feedback has been received.</p>
+  <p class="gift" role="note"><span class="gico" aria-hidden="true">🎁</span><span>Thank you! Your free workbook will be shared with you shortly.</span></p>
+  <button type="button" class="again" id="again">Submit another response</button>
+</section>
+</div>
+<div class="foot" id="foot">
+  <p class="err" id="sendErr" style="text-align:center;max-width:528px;margin:0 auto 8px">Couldn't send. Check your connection and try again.</p>
+  <button type="button" class="btn" id="go"><span id="goText">Continue</span><small id="goSub">Session feedback</small></button>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const emRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const VALUABLE=[
+  "Market reality and 2025 vs 2026 data",
+  "The 'which Realtor is most exposed' quiz",
+  "The Million-Dirham math and business model",
+  "The Trust Engine and personal brand",
+  "The buyer acquisition system and AI-enabled realtor",
+  "The first 90 days plan"
+];
+const INCOME=["Under AED 500K","AED 500K–1M","AED 1M–2M","AED 2M+"];
+const CHALLENGE=["Getting quality leads","Converting leads to deals","Building a personal brand","Consistency and discipline","Market knowledge","Other"];
+const YEARS=["Under 1","1–3","3–5","5+"];
+const FORWARD=["On my own","Not sure yet","With expert support"];
+const state={overall:0,relevance:0,nps:null,valuable:"",income:"",challenge:"",years:"",forward:""};
+let EP="https://script.google.com/macros/s/AKfycbyOp2ZdBeVOddhTlwokSVmKwL3LHlsjFtfh9fK3PVVKNWvtKhfNLuUcX0iVUntPYO2x/exec";
+let step=1,sending=false;
+
+function stars(id,key){
+  const box=$("#"+id);
+  for(let i=1;i<=5;i++){
+    const b=document.createElement("button");
+    b.type="button";b.className="star";b.textContent="★";b.dataset.n=String(i);
+    b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+    b.setAttribute("aria-label",i+" out of 5");
+    b.onclick=()=>{
+      state[key]=i;
+      [...box.children].forEach(x=>{const n=+x.dataset.n;const on=n<=i;x.classList.toggle("on",on);x.setAttribute("aria-checked",n===i?"true":"false")});
+      $("#"+key+"Out").textContent=i+" / 5";
+      clearField(key);
+    };
+    box.appendChild(b);
+  }
+}
+function nps(){
+  const box=$("#nps");
+  for(let i=0;i<=10;i++){
+    const b=document.createElement("button");
+    b.type="button";b.textContent=String(i);b.dataset.n=String(i);
+    b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+    b.setAttribute("aria-label",i+(i===0?" , not likely":i===10?" , very likely":" out of 10"));
+    b.onclick=()=>{
+      state.nps=i;
+      [...box.children].forEach(x=>{const on=+x.dataset.n===i;x.classList.toggle("on",on);x.setAttribute("aria-checked",on?"true":"false")});
+      $("#npsOut").textContent=i+" / 10";
+      clearField("nps");
+    };
+    box.appendChild(b);
+  }
+}
+function radios(id,options,key){
+  const box=$("#"+id);
+  options.forEach(label=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="opt";
+    b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+    const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");
+    const tx=document.createElement("span");tx.textContent=label;
+    b.append(dot,tx);
+    b.onclick=()=>{
+      state[key]=label;
+      [...box.children].forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on?"true":"false")});
+      if(key==="challenge") $("#challengeOther").hidden=label!=="Other";
+      clearField(key);
+    };
+    box.appendChild(b);
+  });
+}
+function clearField(id){
+  const err=$("#err-"+id); if(err) err.classList.remove("on");
+  const field=document.querySelector('[data-field="'+id+'"]'); if(field) field.removeAttribute("aria-invalid");
+}
+function mobileParts(){
+  let cc=$("#cc").value==="other"?$("#ccOther").value:$("#cc").value;
+  cc=String(cc||"").replace(/[^\d]/g,"").slice(0,4);
+  let national=$("#mobile").value.replace(/[^\d]/g,"");
+  if(cc && national.indexOf(cc)===0 && national.length>cc.length+6) national=national.slice(cc.length);
+  national=national.replace(/^0+/,"");
+  return {cc,national,full:(cc&&national)?("+"+cc+national):""};
+}
+function mobileOk(){
+  const m=mobileParts();
+  if(!m.cc||!m.national) return false;
+  if(m.cc==="971") return m.national.length===9;
+  return m.cc.length>=1 && m.cc.length<=4 && m.national.length>=6 && m.national.length<=14;
+}
+function challengeValue(){
+  if(state.challenge!=="Other") return state.challenge;
+  const more=$("#challengeOther").value.trim();
+  return more?("Other: "+more):"Other";
+}
+function errors(n){
+  const e=[];
+  if(n===1){
+    if(!state.overall) e.push(["overall","Choose a rating from 1 to 5."]);
+    if(!state.relevance) e.push(["relevance","Choose a rating from 1 to 5."]);
+    if(state.nps===null) e.push(["nps","Choose a score from 0 to 10."]);
+    if(!state.valuable) e.push(["valuable","Pick the most valuable part."]);
+  }
+  if(n===2){
+    if(!state.income) e.push(["income","Choose an income goal."]);
+    if($("#goal").value.trim().length<2) e.push(["goal","Add your biggest goal for 2027."]);
+    if(!state.challenge) e.push(["challenge","Choose the biggest challenge."]);
+    if(!state.years) e.push(["years","Choose how many years."]);
+  }
+  if(n===3){
+    if($("#name").value.trim().length<2) e.push(["name","Enter your full name."]);
+    if(!mobileOk()) e.push(["mobile",$("#cc").value==="971"?"Enter a 9-digit UAE mobile, for example 50 123 4567.":"Enter a valid mobile number, including the country code."]);
+    if(!emRe.test($("#email").value.trim())) e.push(["email","Enter a valid email."]);
+    const work=$("#work").value.trim();
+    if(work && !emRe.test(work)) e.push(["work","Enter a valid work email, or leave it blank."]);
+    if(!state.forward) e.push(["forward","Choose one option."]);
+  }
+  return e;
+}
+function showErrors(list){
+  document.querySelectorAll(".err").forEach(el=>{ if(el.id!=="sendErr") el.classList.remove("on"); });
+  document.querySelectorAll("[aria-invalid='true']").forEach(el=>el.removeAttribute("aria-invalid"));
+  list.forEach(([id,msg])=>{
+    const err=$("#err-"+id); if(err){err.textContent=msg;err.classList.add("on")}
+    const field=document.querySelector('[data-field="'+id+'"]'); if(field) field.setAttribute("aria-invalid","true");
+  });
+  if(list[0]){
+    const el=$("#err-"+list[0][0]);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  return !list.length;
+}
+function go(n){
+  step=n;
+  [1,2,3].forEach(i=>{$("#s"+i).hidden=i!==n});
+  $("#thanks").hidden=true; $("#top").hidden=false; $("#foot").hidden=false;
+  const text=["Continue","Continue","Submit feedback"];
+  const sub=["Session feedback","Your 2027 goals","Then you’re done"];
+  $("#goText").textContent=text[n-1]; $("#goSub").textContent=sub[n-1];
+  $("#stepLabel").textContent="Step "+n+" of 3 · about 2 minutes";
+  [1,2,3].forEach(i=>{
+    const el=$("#pip"+i);
+    el.classList.toggle("on",i===n);
+    el.classList.toggle("done",i<n);
+  });
+  const head=$("#s"+n).querySelector("h2,.sh,.ql");
+  window.scrollTo(0,0);
+}
+function thankYou(name){
+  $("#s1").hidden=$("#s2").hidden=$("#s3").hidden=true;
+  $("#top").hidden=true; $("#foot").hidden=true; $("#thanks").hidden=false;
+  const first=String(name||"").trim().split(/\s+/)[0];
+  $("#tyName").textContent=first?", "+first:"";
+  window.scrollTo(0,0);
+}
+function resetForm(){
+  sending=false;
+  state.overall=0;state.relevance=0;state.nps=null;state.valuable="";state.income="";state.challenge="";state.years="";state.forward="";
+  document.querySelectorAll(".opt.on,.stars button.on,.nps button.on").forEach(el=>{el.classList.remove("on");el.setAttribute("aria-checked","false")});
+  ["goal","improve","implement","spec","name","mobile","email","work","challengeOther"].forEach(id=>{const el=$("#"+id); if(el) el.value=""});
+  ["overallOut","relevanceOut","npsOut"].forEach(id=>{$("#"+id).textContent=""});
+  $("#challengeOther").hidden=true; $("#cc").value="971"; $("#ccOther").hidden=true; $("#ccOther").value="";
+  $("#sendErr").classList.remove("on"); $("#go").disabled=false;
+  try{localStorage.removeItem("r1_bp_2027")}catch(e){}
+  go(1);
+}
+async function submit(){
+  if(sending) return;
+  if(!showErrors(errors(3))) return;
+  sending=true; $("#go").disabled=true; $("#goText").textContent="Sending…"; $("#sendErr").classList.remove("on");
+  const m=mobileParts();
+  const payload={
+    form:"blueprint-2027", lab:"blueprint-2027", lab_title:"The 2027 Million-Dirham Blueprint",
+    timestamp:new Date().toISOString(),
+    name:$("#name").value.trim(), email:$("#email").value.trim().toLowerCase(), work_email:$("#work").value.trim().toLowerCase(),
+    mobile:m.full, phone:m.full, whatsapp:m.full,
+    overall_rating:state.overall, relevance:state.relevance, nps:state.nps, valuable:state.valuable,
+    improve:$("#improve").value.trim(), implement:$("#implement").value.trim(),
+    income_goal:state.income, biggest_goal:$("#goal").value.trim(), challenge:challengeValue(), years:state.years,
+    specialisation:$("#spec").value.trim(), forward_2027:state.forward,
+    q1_rating:state.overall, q2_got:state.valuable, q3_most_useful:$("#goal").value.trim(),
+    q4_confidence:state.relevance, q5_blocker:challengeValue(), q6_help:state.forward,
+    consent:false, reward_title:"", reward_url:"", send_ebook:false,
+    submission_id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),
+    user_agent:navigator.userAgent.slice(0,160)
+  };
+  try{
+    if(!/^https:\/\//.test(EP)) throw new Error("no endpoint");
+    await fetch(EP,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    try{localStorage.setItem("r1_bp_2027",JSON.stringify({name:payload.name,t:payload.timestamp}))}catch(e){}
+    thankYou(payload.name);
+  }catch(err){
+    sending=false; $("#go").disabled=false; $("#goText").textContent="Submit feedback"; $("#sendErr").classList.add("on");
+  }
+}
+$("#f").addEventListener("submit",e=>{e.preventDefault(); $("#go").click()});
+$("#go").onclick=()=>{
+  if(step<3){ if(!showErrors(errors(step))) return; const n=step+1; history.pushState({step:n},""); go(n); }
+  else submit();
+};
+$("#back2").onclick=$("#back3").onclick=()=>{ if(history.state&&history.state.step) history.back(); else go(step-1); };
+window.onpopstate=ev=>{ const n=ev.state&&ev.state.step; go(n>=1&&n<=3?n:1); };
+$("#cc").onchange=()=>{
+  const other=$("#cc").value==="other";
+  $("#ccOther").hidden=!other;
+  $("#mobileHint").textContent=other?"Type your country code, then your mobile number.":($("#cc").value==="971"?"UAE +971 is selected. Use 9 digits, for example 50 123 4567.":"International number. Include the full mobile, without the leading 0.");
+  if(other) $("#ccOther").focus();
+};
+$("#again").onclick=resetForm;
+["goal","name","mobile","email","work","ccOther"].forEach(id=>{
+  const el=$("#"+id); if(!el) return;
+  const field=id==="ccOther"?"mobile":id;
+  el.addEventListener("input",()=>clearField(field));
+});
+stars("overall","overall"); stars("relevance","relevance"); nps();
+radios("valuable",VALUABLE,"valuable");
+radios("income",INCOME,"income");
+radios("challenge",CHALLENGE,"challenge");
+radios("years",YEARS,"years");
+radios("forward",FORWARD,"forward");
+(async function init(){
+  try{
+    const path=location.pathname.replace(/\/index\.html$/, "/").replace(/\/blueprint-2027\/?$/, "/");
+    const cfg=await (await fetch(path+"labs.json",{cache:"no-store"})).json();
+    if(cfg.endpoint) EP=cfg.endpoint;
+  }catch(e){}
+  try{
+    const prev=JSON.parse(localStorage.getItem("r1_bp_2027")||"null");
+    if(prev&&prev.t) thankYou(prev.name||"");
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
