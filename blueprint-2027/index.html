@@ -441,11 +441,29 @@ function resetForm(){
   try{localStorage.removeItem("r1_bp_2027")}catch(e){}
   go(1);
 }
+function packCell(v){return String(v==null?"":v).replace(/\|/g,"/").replace(/\s+/g," ").trim()||"—"}
+/* The live Apps Script only writes its fixed columns. These seven answers have no column of
+   their own, so they are packed into reward_title, which that script stores in the Reward column.
+   Name, email, mobile, ratings, valuable part, goal, challenge and the 2027 choice stay in their own columns. */
+function packExtras(f){
+  const nps=(f.nps===0||f.nps)?packCell(f.nps)+"/10":"—";
+  return [
+    "Recommend: "+nps,
+    "Work email: "+packCell(f.workEmail),
+    "Income goal: "+packCell(f.income),
+    "Years in Dubai: "+packCell(f.years),
+    "Specialisation: "+packCell(f.specialisation),
+    "Improve: "+packCell(f.improve),
+    "Implement this week: "+packCell(f.implement)
+  ].join(" | ");
+}
 async function submit(){
   if(sending) return;
   if(!showErrors(errors(3))) return;
   sending=true; $("#go").disabled=true; $("#goText").textContent="Sending…"; $("#sendErr").classList.remove("on");
   const m=mobileParts();
+  const goal=$("#goal").value.trim();
+  const challenge=challengeValue();
   const payload={
     form:"blueprint-2027", lab:"blueprint-2027", lab_title:"The 2027 Million-Dirham Blueprint",
     timestamp:new Date().toISOString(),
@@ -453,11 +471,15 @@ async function submit(){
     mobile:m.full, phone:m.full, whatsapp:m.full,
     overall_rating:state.overall, relevance:state.relevance, nps:state.nps, valuable:state.valuable,
     improve:$("#improve").value.trim(), implement:$("#implement").value.trim(),
-    income_goal:state.income, biggest_goal:$("#goal").value.trim(), challenge:challengeValue(), years:state.years,
+    income_goal:state.income, biggest_goal:goal, challenge:challenge, years:state.years,
     specialisation:$("#spec").value.trim(), forward_2027:state.forward,
-    q1_rating:state.overall, q2_got:state.valuable, q3_most_useful:$("#goal").value.trim(),
-    q4_confidence:state.relevance, q5_blocker:challengeValue(), q6_help:state.forward,
-    consent:false, reward_title:"", reward_url:"", send_ebook:false,
+    q1_rating:state.overall, q2_got:state.valuable, q3_most_useful:goal,
+    q4_confidence:state.relevance, q5_blocker:challenge, q6_help:state.forward,
+    consent:false, reward_url:"", send_ebook:false,
+    reward_title:packExtras({
+      nps:state.nps, workEmail:$("#work").value.trim().toLowerCase(), income:state.income, years:state.years,
+      specialisation:$("#spec").value.trim(), improve:$("#improve").value.trim(), implement:$("#implement").value.trim()
+    }),
     submission_id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),
     user_agent:navigator.userAgent.slice(0,160)
   };
