@@ -252,6 +252,12 @@ input:focus,select:focus,textarea:focus{border-color:#E8401C;background:#fff;box
       <input id="work" type="email" inputmode="email" maxlength="120" placeholder="name@yourcompany.com" autocomplete="email">
       <div class="err" id="err-work"></div>
     </div>
+    <div class="field" data-field="code">
+      <label class="lb" for="code">Unlock code (optional)</label>
+      <input id="code" maxlength="40" placeholder="BLUEPRINT27 or FAST-START" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p class="hint">Got BLUEPRINT27 or FAST-START? Enter it to also get the 90-Day Fast-Start Pack.</p>
+      <div class="err" id="err-code"></div>
+    </div>
   </div>
   <div class="sheet final">
     <h2 class="sh">Last question</h2>
@@ -270,7 +276,7 @@ input:focus,select:focus,textarea:focus{border-color:#E8401C;background:#fff;box
   <div class="mark" aria-hidden="true">✓</div>
   <h1>Thank you<span id="tyName"></span>!</h1>
   <p class="intro">Your feedback has been received.</p>
-  <p class="gift" role="note"><span class="gico" aria-hidden="true">🎁</span><span>Thank you! Your free workbook will be shared with you shortly.</span></p>
+  <p class="gift" role="note"><span class="gico" aria-hidden="true">🎁</span><span>Thank you! Your free workbook is on its way to your inbox. Please check spam/promotions too.</span></p>
   <button type="button" class="again" id="again">Submit another response</button>
 </section>
 </div>
@@ -281,6 +287,15 @@ input:focus,select:focus,textarea:focus{border-color:#E8401C;background:#fff;box
 <script>
 const $=s=>document.querySelector(s);
 const emRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const SITE="https://anatomyofacloser-cyber.github.io/realtorone-livelab-feedback/";
+const PACK_PAGE=SITE+"blueprint-2027/pack/";
+const WORKBOOK_PDF=SITE+"blueprint-2027/docs/2027-Million-Dirham-Goal-Blueprint-Workbook.pdf";
+/* Spaces ignored. FASTSTART is accepted as well as FAST-START. */
+function canonicalCode(raw){
+  const c=String(raw||"").replace(/\s+/g,"").toUpperCase();
+  if(c==="BLUEPRINT27"||c==="FAST-START"||c==="FASTSTART") return c;
+  return "";
+}
 const VALUABLE=[
   "Market reality and 2025 vs 2026 data",
   "The 'which Realtor is most exposed' quiz",
@@ -390,6 +405,8 @@ function errors(n){
     if(!emRe.test($("#email").value.trim())) e.push(["email","Enter a valid email."]);
     const work=$("#work").value.trim();
     if(work && !emRe.test(work)) e.push(["work","Enter a valid work email, or leave it blank."]);
+    const rawCode=$("#code").value.trim();
+    if(rawCode && !canonicalCode(rawCode)) e.push(["code","That code isn't recognised. Use BLUEPRINT27 or FAST-START, or leave it blank."]);
     if(!state.forward) e.push(["forward","Choose one option."]);
   }
   return e;
@@ -434,7 +451,7 @@ function resetForm(){
   sending=false;
   state.overall=0;state.relevance=0;state.nps=null;state.valuable="";state.income="";state.challenge="";state.years="";state.forward="";
   document.querySelectorAll(".opt.on,.stars button.on,.nps button.on").forEach(el=>{el.classList.remove("on");el.setAttribute("aria-checked","false")});
-  ["goal","improve","implement","spec","name","mobile","email","work","challengeOther"].forEach(id=>{const el=$("#"+id); if(el) el.value=""});
+  ["goal","improve","implement","spec","name","mobile","email","work","challengeOther","code"].forEach(id=>{const el=$("#"+id); if(el) el.value=""});
   ["overallOut","relevanceOut","npsOut"].forEach(id=>{$("#"+id).textContent=""});
   $("#challengeOther").hidden=true; $("#cc").value="971"; $("#ccOther").hidden=true; $("#ccOther").value="";
   $("#sendErr").classList.remove("on"); $("#go").disabled=false;
@@ -442,9 +459,8 @@ function resetForm(){
   go(1);
 }
 function packCell(v){return String(v==null?"":v).replace(/\|/g,"/").replace(/\s+/g," ").trim()||"—"}
-/* The live Apps Script only writes its fixed columns. These seven answers have no column of
-   their own, so they are packed into reward_title, which that script stores in the Reward column.
-   Name, email, mobile, ratings, valuable part, goal, challenge and the 2027 choice stay in their own columns. */
+/* The live Apps Script only writes its fixed columns. Reward is the ebook title in the email,
+   so these answers are packed into Phone (column G). Mobile stays in WhatsApp (column H), which admin reads. */
 function packExtras(f){
   const nps=(f.nps===0||f.nps)?packCell(f.nps)+"/10":"—";
   return [
@@ -454,7 +470,8 @@ function packExtras(f){
     "Years in Dubai: "+packCell(f.years),
     "Specialisation: "+packCell(f.specialisation),
     "Improve: "+packCell(f.improve),
-    "Implement this week: "+packCell(f.implement)
+    "Implement this week: "+packCell(f.implement),
+    "Code: "+packCell(f.code)
   ].join(" | ");
 }
 async function submit(){
@@ -464,27 +481,33 @@ async function submit(){
   const m=mobileParts();
   const goal=$("#goal").value.trim();
   const challenge=challengeValue();
+  const code=canonicalCode($("#code").value);
+  const both=!!code || state.forward==="With expert support";
   const payload={
     form:"blueprint-2027", lab:"blueprint-2027", lab_title:"The 2027 Million-Dirham Blueprint",
     timestamp:new Date().toISOString(),
     name:$("#name").value.trim(), email:$("#email").value.trim().toLowerCase(), work_email:$("#work").value.trim().toLowerCase(),
-    mobile:m.full, phone:m.full, whatsapp:m.full,
+    mobile:m.full, whatsapp:m.full,
+    phone:packExtras({
+      nps:state.nps, workEmail:$("#work").value.trim().toLowerCase(), income:state.income, years:state.years,
+      specialisation:$("#spec").value.trim(), improve:$("#improve").value.trim(), implement:$("#implement").value.trim(),
+      code:code
+    }),
     overall_rating:state.overall, relevance:state.relevance, nps:state.nps, valuable:state.valuable,
     improve:$("#improve").value.trim(), implement:$("#implement").value.trim(),
     income_goal:state.income, biggest_goal:goal, challenge:challenge, years:state.years,
     specialisation:$("#spec").value.trim(), forward_2027:state.forward,
     q1_rating:state.overall, q2_got:state.valuable, q3_most_useful:goal,
     q4_confidence:state.relevance, q5_blocker:challenge, q6_help:state.forward,
-    consent:false, reward_url:"", send_ebook:false,
-    reward_title:packExtras({
-      nps:state.nps, workEmail:$("#work").value.trim().toLowerCase(), income:state.income, years:state.years,
-      specialisation:$("#spec").value.trim(), improve:$("#improve").value.trim(), implement:$("#implement").value.trim()
-    }),
+    consent:false, send_ebook:true,
+    reward_url:both?PACK_PAGE:WORKBOOK_PDF,
+    reward_title:both?"The 2027 Workbook + 90-Day Fast-Start Pack":"The 2027 Million-Dirham Goal Blueprint Workbook",
     submission_id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),
     user_agent:navigator.userAgent.slice(0,160)
   };
   try{
     if(!/^https:\/\//.test(EP)) throw new Error("no endpoint");
+    if(payload.q6_help==="Yes"||payload.q6_help==="Tell me more") throw new Error("blocked");
     await fetch(EP,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     try{localStorage.setItem("r1_bp_2027",JSON.stringify({name:payload.name,t:payload.timestamp}))}catch(e){}
     thankYou(payload.name);
@@ -506,7 +529,7 @@ $("#cc").onchange=()=>{
   if(other) $("#ccOther").focus();
 };
 $("#again").onclick=resetForm;
-["goal","name","mobile","email","work","ccOther"].forEach(id=>{
+["goal","name","mobile","email","work","ccOther","code"].forEach(id=>{
   const el=$("#"+id); if(!el) return;
   const field=id==="ccOther"?"mobile":id;
   el.addEventListener("input",()=>clearField(field));
